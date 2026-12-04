@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Take order{% endblock %}
+
+{% block content %}
+<div class="order-layout">
+  <section>
+    <div class="page-head">
+      <h1>Take order</h1>
+      <input id="search" type="search" placeholder="Search dishes" aria-label="Search dishes">
+    </div>
+
+    {% for category, items in categories.items() %}
+    <section class="category">
+      <h2>{{ category }}</h2>
+      <div class="dishes">
+        {% for item in items %}
+        {# The data-* attributes are how order.js learns about each dish #}
+        <button type="button" class="dish" data-id="{{ item.SLNO }}" data-name="{{ item.ITEM_NAME }}"
+                data-price="{{ item.PRICE }}" {% if not item.AVAILABILITY %}disabled{% endif %}>
+          <span class="dish-name">{{ item.ITEM_NAME }}</span>
+          <span class="dish-price">{{ item.PRICE|rupees if item.AVAILABILITY else "Sold out" }}</span>
+          <span class="dish-count" hidden></span>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+    <p id="no-match" class="empty" hidden>No dish matches that search.</p>
+  </section>
+
+  <aside class="slip">
+    <h2>Current order</h2>
+    <label for="customer">Customer</label>
+    <select id="customer">
+      <option value="">Walk-in</option>
+      {% for customer in customers %}
+      <option value="{{ customer.CUSTOMER_ID }}">{{ customer.CUSTOMER_NAME }}</option>
+      {% endfor %}
+    </select>
+
+    <p id="slip-empty" class="empty">Click a dish to add it.</p>
+    <ul id="slip-lines"></ul>
+
+    <div class="total"><span>Total</span><strong id="slip-total">₹0.00</strong></div>
+    <button id="place-order" type="button" class="primary" disabled>Place order</button>
+    <p id="slip-message" role="status"></p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='order.js') }}"></script>{% endblock %}

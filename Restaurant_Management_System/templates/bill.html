@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ order.ORDER_ID }}{% endblock %}
+
+{% block content %}
+<article class="bill">
+  <h1>Bill #{{ order.ORDER_ID }}</h1>
+  <p>{{ order.CUSTOMER_NAME or "Walk-in" }}{% if order.PHONE %}, {{ order.PHONE }}{% endif %}<br>
+     {{ order.ORDER_DATE.strftime("%d %b %Y, %I:%M %p") }}<br>
+     <span class="status {{ order.ORDER_STATUS|lower }}">{{ order.ORDER_STATUS|title }}</span></p>
+  <table>
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{{ line.ITEM_NAME }}</td>
+        <td class="num">{{ line.QUANTITY }}</td>
+        <td class="num">{{ line.ITEM_PRICE|rupees }}</td>
+        <td class="num">{{ line.LINE_TOTAL|rupees }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="total"><span>Total</span><strong>{{ total|rupees }}</strong></div>
+</article>
+<p class="bill-actions">
+  <button class="primary" onclick="window.print()">Print bill</button>
+  <a href="{{ url_for('orders') }}">All orders</a>
+</p>
+{% endblock %}

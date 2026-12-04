@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ item.ITEM_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Edit {{ item.ITEM_NAME }}</h1></div>
+<form class="add-form" method="post">
+  {% include "menu_fields.html" %}
+  <button class="primary">Save changes</button>
+  <a href="{{ url_for('menu') }}">Back to menu</a>
+</form>
+{% endblock %}

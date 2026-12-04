@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Menu</h1></div>
+
+<form class="add-form" method="post" action="{{ url_for('add_menu_item') }}">
+  {% include "menu_fields.html" %}
+  <button class="primary">Add item</button>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Category</th><th class="num">Price</th><th>Availability</th><th></th></tr></thead>
+    <tbody>
+      {% for dish in items %}
+      <tr>
+        <td>{{ dish.ITEM_NAME }}</td>
+        <td>{{ dish.CATEGORY or "Other" }}</td>
+        <td class="num">{{ dish.PRICE|rupees }}</td>
+        <td>{{ "Available" if dish.AVAILABILITY else "Sold out" }}</td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('toggle_availability', item_id=dish.SLNO) }}">
+            <button class="quiet">{{ "Mark sold out" if dish.AVAILABILITY else "Mark available" }}</button>
+          </form>
+          <a href="{{ url_for('edit_menu_item', item_id=dish.SLNO) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_menu_item', item_id=dish.SLNO) }}"
+                onsubmit="return confirm('Delete this menu item?')">
+            <button class="quiet danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">The menu is empty. Add your first item above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

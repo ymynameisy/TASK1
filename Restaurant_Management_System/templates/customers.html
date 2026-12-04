@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Customers</h1></div>
+
+<form class="add-form" method="post">
+  <label>Name <input name="customer_name" required maxlength="20"></label>
+  <label>Phone <input name="phone" type="tel" maxlength="15"></label>
+  <label>Email <input name="email" type="email" maxlength="50"></label>
+  <button class="primary">Add customer</button>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th class="num">Orders</th></tr></thead>
+    <tbody>
+      {% for customer in customers %}
+      <tr>
+        <td>{{ customer.CUSTOMER_NAME }}</td>
+        <td>{{ customer.PHONE or "" }}</td>
+        <td>{{ customer.EMAIL or "" }}</td>
+        <td class="num">{{ customer.ORDER_COUNT }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No customers yet. Add the first one above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

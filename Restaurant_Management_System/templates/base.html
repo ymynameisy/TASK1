@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | RMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('take_order') }}">RMS</a>
+    <nav>
+      {% for endpoint, label in [('take_order', 'Take order'), ('kitchen', 'Kitchen'), ('orders', 'Orders'),
+                                 ('menu', 'Menu'), ('customers', 'Customers')] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <main>
+    {# Messages sent with flash() in app.py appear here once #}
+    {% for kind, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ kind }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {# Every other template fills in this block #}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

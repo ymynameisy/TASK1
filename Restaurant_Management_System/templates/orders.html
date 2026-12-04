@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>Orders</h1></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>#{{ order.ORDER_ID }}</td>
+        <td>{{ order.CUSTOMER_NAME or "Walk-in" }}</td>
+        <td>{{ order.ORDER_DATE.strftime("%d %b %Y, %I:%M %p") }}</td>
+        <td><span class="status {{ order.ORDER_STATUS|lower }}">{{ order.ORDER_STATUS|title }}</span></td>
+        <td class="num">{{ order.TOTAL|rupees }}</td>
+        <td class="actions"><a href="{{ url_for('bill', order_id=order.ORDER_ID) }}">View bill</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No orders yet. Place one from Take order.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -14,7 +14,6 @@
       <h2>{{ category }}</h2>
       <div class="dishes">
         {% for item in items %}
-        {# The data-* attributes are how order.js learns about each dish #}
         <button type="button" class="dish" data-id="{{ item.SLNO }}" data-name="{{ item.ITEM_NAME }}"
                 data-price="{{ item.PRICE }}" {% if not item.AVAILABILITY %}disabled{% endif %}>
           <span class="dish-name">{{ item.ITEM_NAME }}</span>

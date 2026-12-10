@@ -10,20 +10,19 @@
   <header class="topbar">
     <a class="brand" href="{{ url_for('take_order') }}">RMS</a>
     <nav>
-      {% for endpoint, label in [('take_order', 'Take order'), ('kitchen', 'Kitchen'), ('orders', 'Orders'),
-                                 ('menu', 'Menu'), ('customers', 'Customers')] %}
+      {% set links = [("take_order", "Take order"), ("kitchen", "Kitchen"), ("orders", "Orders"),
+                      ("menu", "Menu"), ("customers", "Customers")] %}
+      {% for endpoint, label in links %}
       <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
   </header>
 
   <main>
-    {# Messages sent with flash() in app.py appear here once #}
     {% for kind, message in get_flashed_messages(with_categories=true) %}
     <p class="message {{ kind }}" role="status">{{ message }}</p>
     {% endfor %}
 
-    {# Every other template fills in this block #}
     {% block content %}{% endblock %}
   </main>
   {% block scripts %}{% endblock %}

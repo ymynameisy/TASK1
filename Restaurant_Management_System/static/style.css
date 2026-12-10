@@ -1,13 +1,12 @@
-/* Change these colours to restyle the whole site. */
 :root {
-  --leaf: #17603a;        /* banana-leaf green: main actions */
+  --leaf: #17603a;
   --leaf-dark: #0d3d26;
-  --turmeric: #f4b81c;    /* highlights and pending orders */
-  --chilli: #b3261e;      /* errors and cancelling */
+  --turmeric: #f4b81c;
+  --chilli: #b3261e;
   --ink: #17211b;
   --soft-ink: #55635a;
   --line: #d3dcd5;
-  --counter: #edf2ee;     /* page background */
+  --counter: #edf2ee;
   --paper: #ffffff;
   --display: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
 }
@@ -28,7 +27,7 @@ h2 { font-size: 1.2rem; }
 a { color: var(--leaf); }
 :focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
 
-/* ---------- Frame ---------- */
+/* Frame */
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -52,7 +51,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
 .error-text { color: var(--chilli); }
 pre { white-space: pre-wrap; }
 
-/* ---------- Buttons and fields ---------- */
+/* Buttons and fields */
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 input, select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #8a998f; border-radius: 6px; background: var(--paper); }
@@ -66,7 +65,7 @@ input, select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px so
 .add-form label { flex: 1 1 180px; font-size: .9rem; }
 .add-form > a { align-self: center; }
 
-/* ---------- Take order ---------- */
+/* Take order */
 .order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 36px; align-items: start; }
 .order-layout .page-head input { width: 240px; }
 .category { margin-bottom: 26px; }
@@ -104,7 +103,7 @@ input, select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px so
 .total { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0; padding-top: 12px; border-top: 2px dashed var(--line); }
 .total strong { font: 700 1.7rem var(--display); }
 
-/* ---------- Kitchen ---------- */
+/* Kitchen */
 .board { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
 .board h2 { margin-bottom: 14px; }
 .ticket { margin-bottom: 16px; padding: 16px; border-top: 6px solid var(--turmeric); background: var(--paper); }
@@ -116,7 +115,7 @@ input, select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px so
 .ticket li b { display: inline-block; min-width: 28px; }
 .ticket form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 
-/* ---------- Tables ---------- */
+/* Tables */
 .table-wrap { overflow-x: auto; background: var(--paper); }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -132,7 +131,7 @@ th { color: var(--soft-ink); font-size: .9rem; font-weight: 600; }
 .status.completed { background: #d0ead8; }
 .status.cancelled { background: #fbe0dd; }
 
-/* ---------- Bill ---------- */
+/* Bill */
 .bill { max-width: 520px; margin: 0 auto; padding: 28px; background: var(--paper); }
 .bill th, .bill td { padding: 8px 6px; border: 0; }
 .bill-actions { display: flex; align-items: center; justify-content: center; gap: 20px; }

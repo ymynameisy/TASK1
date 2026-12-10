@@ -1,117 +1,124 @@
-// Runs in the browser on the "Take order" page.
-// The cart lives here until "Place order" sends it to Flask.
+// cart = { menuId: { name, price, qty } }
+let cart = {};
 
-const cart = new Map(); // menu id -> { name, price, quantity }
+const dishButtons = document.querySelectorAll(".dish");
+const slipList = document.getElementById("slip-lines");
+const placeBtn = document.getElementById("place-order");
+const msg = document.getElementById("slip-message");
+const customerSelect = document.getElementById("customer");
 
-const dishes = document.querySelectorAll(".dish");
-const slipLines = document.querySelector("#slip-lines");
-const placeButton = document.querySelector("#place-order");
-const message = document.querySelector("#slip-message");
-
-const rupees = (amount) =>
-  "₹" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function changeQuantity(id, change) {
-  const line = cart.get(id);
-  line.quantity = Math.min(line.quantity + change, 99);
-  if (line.quantity <= 0) cart.delete(id);
-  drawSlip();
+function formatPrice(amount) {
+  return "₹" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function makeButton(text, label, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = text;
-  button.setAttribute("aria-label", label);
-  button.addEventListener("click", onClick);
-  return button;
+function changeQty(id, change) {
+  cart[id].qty = Math.min(cart[id].qty + change, 99);
+  if (cart[id].qty <= 0) {
+    delete cart[id];
+  }
+  renderSlip();
 }
 
-// Redraw the whole order slip from the cart. Simple, and never out of date.
-function drawSlip() {
-  slipLines.replaceChildren();
+function smallButton(text, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = text;
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function renderSlip() {
+  slipList.innerHTML = "";
   let total = 0;
 
-  for (const [id, line] of cart) {
-    total += line.price * line.quantity;
+  for (const id in cart) {
+    const item = cart[id];
+    const lineTotal = item.price * item.qty;
+    total += lineTotal;
 
+    const li = document.createElement("li");
     const name = document.createElement("span");
-    name.textContent = line.name;
-    const quantity = document.createElement("b");
-    quantity.textContent = line.quantity;
+    name.textContent = item.name;
+    const qty = document.createElement("b");
+    qty.textContent = item.qty;
     const amount = document.createElement("span");
     amount.className = "num";
-    amount.textContent = rupees(line.price * line.quantity);
+    amount.textContent = formatPrice(lineTotal);
 
-    const row = document.createElement("li");
-    row.append(
-      name,
-      makeButton("−", `Remove one ${line.name}`, () => changeQuantity(id, -1)),
-      quantity,
-      makeButton("+", `Add one ${line.name}`, () => changeQuantity(id, 1)),
-      amount
-    );
-    slipLines.append(row);
+    const minus = smallButton("−", () => changeQty(id, -1));
+    minus.setAttribute("aria-label", "Remove one " + item.name);
+    const plus = smallButton("+", () => changeQty(id, 1));
+    plus.setAttribute("aria-label", "Add one " + item.name);
+
+    li.append(name, minus, qty, plus, amount);
+    slipList.append(li);
   }
 
-  for (const dish of dishes) {
-    const badge = dish.querySelector(".dish-count");
-    const line = cart.get(dish.dataset.id);
-    badge.hidden = !line;
-    badge.textContent = line ? line.quantity : "";
-  }
-
-  document.querySelector("#slip-total").textContent = rupees(total);
-  document.querySelector("#slip-empty").hidden = cart.size > 0;
-  placeButton.disabled = cart.size === 0;
-}
-
-// Click a dish: add it to the cart, or add one more.
-for (const dish of dishes) {
-  dish.addEventListener("click", () => {
-    const { id, name, price } = dish.dataset;
-    if (!cart.has(id)) cart.set(id, { name, price: Number(price), quantity: 0 });
-    message.textContent = "";
-    changeQuantity(id, 1);
+  // little count badge on each dish
+  dishButtons.forEach((btn) => {
+    const badge = btn.querySelector(".dish-count");
+    const item = cart[btn.dataset.id];
+    badge.hidden = !item;
+    badge.textContent = item ? item.qty : "";
   });
+
+  const count = Object.keys(cart).length;
+  document.getElementById("slip-total").textContent = formatPrice(total);
+  document.getElementById("slip-empty").hidden = count > 0;
+  placeBtn.disabled = count === 0;
 }
 
-// Search: hide dishes that don't match, then hide categories left empty.
-document.querySelector("#search").addEventListener("input", (event) => {
-  const text = event.target.value.trim().toLowerCase();
-  for (const dish of dishes) {
-    dish.hidden = !dish.dataset.name.toLowerCase().includes(text);
-  }
-  for (const category of document.querySelectorAll(".category")) {
-    category.hidden = !category.querySelector(".dish:not([hidden])");
-  }
-  document.querySelector("#no-match").hidden = Boolean(document.querySelector(".dish:not([hidden])"));
+dishButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.id;
+    if (!cart[id]) {
+      cart[id] = { name: btn.dataset.name, price: Number(btn.dataset.price), qty: 0 };
+    }
+    msg.textContent = "";
+    changeQty(id, 1);
+  });
 });
 
-// Place order: send the cart to create_order() in app.py and wait for its answer.
-placeButton.addEventListener("click", async () => {
-  placeButton.disabled = true; // prevents a double click from ordering twice
-  const items = [...cart].map(([id, line]) => ({ menu_id: Number(id), quantity: line.quantity }));
+document.getElementById("search").addEventListener("input", (e) => {
+  const text = e.target.value.trim().toLowerCase();
+  dishButtons.forEach((btn) => {
+    btn.hidden = !btn.dataset.name.toLowerCase().includes(text);
+  });
+  document.querySelectorAll(".category").forEach((section) => {
+    section.hidden = !section.querySelector(".dish:not([hidden])");
+  });
+  document.getElementById("no-match").hidden = !!document.querySelector(".dish:not([hidden])");
+});
+
+placeBtn.addEventListener("click", async () => {
+  placeBtn.disabled = true; // stop double clicks
+
+  const items = [];
+  for (const id in cart) {
+    items.push({ menu_id: Number(id), quantity: cart[id].qty });
+  }
 
   try {
-    const response = await fetch("/api/orders", {
+    const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ customer_id: document.querySelector("#customer").value, items }),
+      body: JSON.stringify({ customer_id: customerSelect.value, items: items }),
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error);
+    }
 
-    cart.clear();
-    document.querySelector("#customer").value = "";
+    cart = {};
+    customerSelect.value = "";
     const link = document.createElement("a");
-    link.href = result.bill_url;
+    link.href = data.bill_url;
     link.textContent = "View bill";
-    message.className = "";
-    message.replaceChildren(`Order ${result.order_id} sent to the kitchen. `, link);
-  } catch (error) {
-    message.className = "error-text";
-    message.textContent = `Order not placed. ${error.message}`;
+    msg.className = "";
+    msg.replaceChildren("Order " + data.order_id + " sent to the kitchen. ", link);
+  } catch (err) {
+    msg.className = "error-text";
+    msg.textContent = "Order not placed. " + err.message;
   }
-  drawSlip();
+  renderSlip();
 });

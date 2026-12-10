@@ -5,39 +5,42 @@
 <div class="page-head"><h1>Kitchen</h1><p class="hint">Refreshes every 20 seconds</p></div>
 
 <div class="board">
-  {% for status in ["Pending", "Preparing"] %}
-  {% set ns = namespace(count=0) %}
+  {% for status, tickets in [("Pending", pending), ("Preparing", preparing)] %}
   <section>
     <h2>{{ status }}</h2>
-    {% for ticket in tickets if ticket.order.ORDER_STATUS|title == status %}
-    {% set ns.count = ns.count + 1 %}
+    {% for ticket in tickets %}
+    {% set order = ticket.order %}
     <article class="ticket {{ status|lower }}">
       <header>
-        <strong>#{{ ticket.order.ORDER_ID }}</strong>
-        <span>{{ ticket.order.CUSTOMER_NAME or "Walk-in" }}</span>
-        <time>{{ ticket.order.ORDER_DATE.strftime("%d %b, %I:%M %p") }}</time>
+        <strong>#{{ order.ORDER_ID }}</strong>
+        <span>{{ order.CUSTOMER_NAME or "Walk-in" }}</span>
+        <time>{{ order.ORDER_DATE.strftime("%d %b, %I:%M %p") }}</time>
       </header>
       <ul>
         {% for dish in ticket.dishes %}
         <li><b>{{ dish.QUANTITY }}</b> {{ dish.ITEM_NAME }}</li>
         {% endfor %}
       </ul>
-      {# The clicked button's name and value are what app.py reads from request.form #}
-      <form method="post" action="{{ url_for('update_status', order_id=ticket.order.ORDER_ID) }}">
+      <form method="post" action="{{ url_for('update_status', order_id=order.ORDER_ID) }}">
         {% if status == "Pending" %}
         <button class="primary" name="status" value="Preparing">Start cooking</button>
         {% else %}
         <button class="primary" name="status" value="Completed">Mark completed</button>
         {% endif %}
         <button class="quiet danger" name="status" value="Cancelled"
-                onclick="return confirm('Cancel order {{ ticket.order.ORDER_ID }}?')">Cancel order</button>
+                onclick="return confirm('Cancel order {{ order.ORDER_ID }}?')">Cancel order</button>
       </form>
     </article>
+    {% else %}
+    <p class="empty">No {{ status|lower }} orders.</p>
     {% endfor %}
-    {% if ns.count == 0 %}<p class="empty">No {{ status|lower }} orders.</p>{% endif %}
   </section>
   {% endfor %}
 </div>
 {% endblock %}
 
-{% block scripts %}<script>setTimeout(() => location.assign(location.href), 20000);</script>{% endblock %}
+{% block scripts %}
+<script>
+  setTimeout(function () { location.reload(); }, 20000);
+</script>
+{% endblock %}
